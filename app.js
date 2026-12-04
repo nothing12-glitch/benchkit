@@ -768,9 +768,14 @@ function endRun(seconds) {
   if (seconds === null) {
     setStatus("bad", t("play.stopped"));
     printDivider(t("play.stopped"));
+    UX.SFX.warning(); UX.HAPTICS.heavy();
+    UX.toast(t("play.stopped"), "warning");
   } else if (typeof seconds === "number") {
     setStatus("ok", t("play.done"));
     printDivider(seconds.toFixed(3) + " c");
+    UX.SFX.success(); UX.HAPTICS.success();
+    UX.miniCelebration(window.innerWidth / 2, window.innerHeight / 2);
+    UX.toast(t("play.done") + " " + seconds.toFixed(3) + "s", "success");
   }
   setRunEnabled(canRun());
   takeCheck();
@@ -782,6 +787,8 @@ function fail(err) {
   setStatus("bad", t("play.error"));
   printError(err);
   printDivider(t("play.error"));
+  UX.SFX.error(); UX.HAPTICS.error();
+  UX.toast(t("play.error"), "error");
   setRunEnabled(canRun());
   takeCheck();
 }
@@ -948,6 +955,8 @@ async function runCurrent() {
   els.runTop.disabled = true;
   if (els.check) els.check.disabled = true;
   setStatus("busy", t("play.running"));
+  UX.SFX.pop();
+  UX.HAPTICS.medium();
 
   if (activeLang.runner === "html") return runHtml(code);
   if (activeLang.runner === "css") return runCss(code);
@@ -979,6 +988,7 @@ function downloadCurrent() {
   a.download = activeLang.file;
   a.click();
   URL.revokeObjectURL(url);
+  if (!hintShown.save) { hintShown.save = true; UX.showShortcutHint("save"); }
 }
 
 function copyCurrent() {
@@ -1008,6 +1018,7 @@ function changeFontSize(step) {
   localStorage.setItem(STORE + ":fontSize", String(next));
   if (monacoEditor) monacoEditor.updateOptions({ fontSize: next, lineHeight: Math.round(next * 1.55) });
   snack(t(step > 0 ? "font.bigger" : "font.smaller") + ": " + next + "px");
+  if (!hintShown.font) { hintShown.font = true; UX.showShortcutHint("font"); }
 }
 
 function openProjects() {
@@ -1293,12 +1304,18 @@ function mountSchool() {
       </div>
       <div class="score-card">
         <div class="score-rank"><span class="rank-emoji">${sum.rank.emoji}</span><b>${esc(schoolText(sum.rank))}</b></div>
-        <div class="progress"><span style="width:${pct}%"></span></div>
-        <div class="score-nums"><b>${sum.points}</b><small> / ${SCHOOL_MAX_POINTS} ${esc(t("school.pointsUnit"))}</small></div>
+        <div class="progress"><span id="progressBar" style="width:0%"></span></div>
+        <div class="score-nums"><b id="scoreCount">0</b><small> / ${SCHOOL_MAX_POINTS} ${esc(t("school.pointsUnit"))}</small></div>
         <div class="score-sub">${esc(t("school.clearedLabel"))}: ${sum.cleared} / ${sum.total}</div>
       </div>
     </div>
     <div class="levels"></div>`;
+
+  // Animate progress
+  const progressBar = host.querySelector("#progressBar");
+  const scoreCount = host.querySelector("#scoreCount");
+  if (progressBar) UX.animateProgress(progressBar, 0, pct, 1000);
+  if (scoreCount) UX.animateCount(scoreCount, 0, sum.points, 1000);
 
   const levels = host.querySelector(".levels");
   SCHOOL_LEVELS.forEach((level, li) => {
@@ -1365,10 +1382,13 @@ function mountTaskBanner() {
   if (solved) markTaskNext(box);
 }
 
+let hintShown = { run: false, save: false, font: false };
+
 function checkLessonNow() {
   if (!lessonContext || !monacoEditor || watchdog || wbAbort) return;
   wantCheck = true;
   runCurrent();
+  if (!hintShown.run) { hintShown.run = true; UX.showShortcutHint("run"); }
 }
 
 function taskState(kind, lines) {
@@ -1407,23 +1427,38 @@ function verifyLesson() {
   if (!result.ok) {
     taskState("bad", [t("school.notYet")].concat(result.missing));
     snack(t("school.almost"));
+    UX.SFX.warning(); UX.HAPTICS.heavy();
+    UX.toast(t("school.almost"), "warning");
     return;
   }
 
   const before = schoolSummary().rank;
   const award = schoolComplete(ctx.lesson);
+  const oldPoints = before.at * SCHOOL_MAX_POINTS;
   refreshScore();
 
   const lines = [];
-  if (award.already) lines.push(t("school.repeat"));
-  else {
+  if (award.already) {
+    lines.push(t("school.repeat"));
+    UX.toast(t("school.repeat"), "info");
+  } else {
     lines.push(t("school.solved") + " +" + ctx.lesson.points + " " + t("school.pointsUnit"));
     if (award.rank !== before) {
       lines.push(t("school.rankUp") + " " + award.rank.emoji + " " + schoolText(award.rank));
+      UX.SFX.levelUp(); UX.HAPTICS.success();
+      UX.celebration(window.innerWidth / 2, window.innerHeight / 2);
+      UX.toast(t("school.rankUp") + " " + award.rank.emoji + " " + schoolText(award.rank), "celebrate");
+    } else if (ctx.lesson.boss) {
+      UX.SFX.achievement(); UX.HAPTICS.success();
+      UX.celebration(window.innerWidth / 2, window.innerHeight / 2);
+      UX.toast("👑 " + t("school.bossWord") + " " + t("school.solved"), "celebrate");
+    } else {
+      UX.SFX.success(); UX.HAPTICS.success();
+      UX.miniCelebration(window.innerWidth / 2, window.innerHeight / 2);
+      UX.toast(t("school.solved") + " +" + ctx.lesson.points, "success");
     }
   }
   taskState("ok", lines);
-  snack(t("school.solved") + " · " + award.points + " / " + SCHOOL_MAX_POINTS);
 
   const box = document.querySelector(".task-bar");
   if (box) {
@@ -1431,6 +1466,10 @@ function verifyLesson() {
     box.querySelector(".task-badge").textContent = t("school.solvedBadge");
     markTaskNext(box);
   }
+
+  // Animate score chip
+  const chip = document.getElementById("scoreChip");
+  if (chip) UX.animateCount(chip.querySelector("b") || chip, oldPoints, award.points, 800, " " + award.rank.emoji);
 }
 
 function refreshScore() {
@@ -1512,15 +1551,25 @@ function initChrome() {
   applyTheme();
   refreshThemeButton();
 
+  // UX: add click feedback to all buttons
+  function addClickFeedback(btn, kind = "click") {
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      if (kind === "click") { UX.SFX.click(); UX.HAPTICS.light(); }
+      else if (kind === "pop") { UX.SFX.pop(); UX.HAPTICS.light(); }
+      else if (kind === "whoosh") { UX.SFX.whoosh(); UX.HAPTICS.medium(); }
+    });
+  }
+
   document.getElementById("themeBtn").onclick = () => {
     themeMode = document.getElementById("themeBtn").dataset.next;
     localStorage.setItem(STORE + ":theme", themeMode);
     applyTheme();
     refreshThemeButton();
-    if (monacoEditor) {
-      monaco.editor.setTheme(isDarkNow() ? "vs-dark" : "vs");
-    }
+    if (monacoEditor) monaco.editor.setTheme(isDarkNow() ? "vs-dark" : "vs");
+    UX.SFX.pop(); UX.HAPTICS.light();
   };
+  addClickFeedback(document.getElementById("themeBtn"), "pop");
 
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
     if (themeMode !== "auto" || !monacoEditor) return;
@@ -1534,16 +1583,35 @@ function initChrome() {
     document.title = "Benchkit — " + t("app.tagline");
     refreshThemeButton();
     route();
+    UX.SFX.whoosh(); UX.HAPTICS.medium();
   };
+  addClickFeedback(document.getElementById("langBtn"), "whoosh");
 
   document.getElementById("signinBtn").onclick = () => {
     openDialog(t("soon.title"), `<p>${t("soon.body")}</p><p class="caption">GitHub · ${t("action.signin")}</p>`);
+    UX.SFX.click(); UX.HAPTICS.light();
   };
+  addClickFeedback(document.getElementById("signinBtn"));
 
-  document.getElementById("modalOk").onclick = closeModal;
-  document.getElementById("modal").onclick = (e) => {
-    if (e.target.id === "modal") closeModal();
-  };
+  document.getElementById("modalOk").onclick = () => { closeModal(); UX.SFX.click(); UX.HAPTICS.light(); };
+  document.getElementById("modal").onclick = (e) => { if (e.target.id === "modal") closeModal(); };
+
+  // Global button feedback
+  document.body.addEventListener("click", (e) => {
+    const btn = e.target.closest(".btn, .icon-btn, .fab, .chip, .tile, .side-nav a, .bottom-bar a");
+    if (btn && !btn.classList.contains("disabled") && !btn.disabled) {
+      if (btn.classList.contains("fab") || btn.id === "runBtn" || btn.id === "runBtnTop") {
+        UX.SFX.pop(); UX.HAPTICS.medium();
+      } else if (btn.classList.contains("tile")) {
+        UX.SFX.whoosh(); UX.HAPTICS.light();
+      } else {
+        UX.SFX.click(); UX.HAPTICS.light();
+      }
+    }
+  });
+
+  // Start tour on first visit
+  UX.maybeStartTour();
 }
 
 document.addEventListener("keydown", (e) => {
