@@ -133,6 +133,8 @@
         <button class="btn text sm" id="projectsBtn" type="button" data-i18n="play.projects"></button>
         <button class="btn text sm" id="resetBtn" type="button" data-i18n="play.reset"></button>
         <button class="btn text sm" id="downloadBtn" type="button" data-i18n="play.download"></button>
+        <button class="btn text sm" id="copyBtn" type="button" data-i18n="play.copy"></button>
+        <button class="btn text sm" id="formatBtn" type="button" data-i18n="play.format"></button>
         <button class="btn outlined sm hidden" id="cancelBtn" type="button">✕ <span data-i18n="play.cancel"></span></button>
         <button class="btn desktop-run" id="runBtnTop" type="button">▶ <span data-i18n="play.run"></span></button>
       </span>
@@ -164,6 +166,7 @@
         <button class="icon-btn" id="fontUp" type="button" data-i18n-title="font.bigger">A+</button>
       </span>
       <span class="spacer" style="flex:1"></span>
+      <button class="icon-btn" id="shortcutsBtn" type="button" data-i18n-title="play.shortcuts">⌨</button>
       <span class="caption" id="saveNote" data-i18n="play.autosaved"></span>
     </div>
 
@@ -184,6 +187,19 @@
 </div>
 
 <div class="snackbar" id="snack" role="status" aria-live="polite"></div>
+
+<template id="tpl-shortcuts">
+  <div class="shortcuts-modal">
+    <h3 data-i18n="play.shortcuts"></h3>
+    <div class="shortcuts-grid">
+      <div class="shortcut-row"><kbd>Ctrl</kbd>+<kbd>Enter</kbd><span data-i18n="shortcut.run"></span></div>
+      <div class="shortcut-row"><kbd>Ctrl</kbd>+<kbd>S</kbd><span data-i18n="shortcut.save"></span></div>
+      <div class="shortcut-row"><kbd>A−</kbd> / <kbd>A+</kbd><span data-i18n="shortcut.font"></span></div>
+      <div class="shortcut-row"><kbd>Esc</kbd><span data-i18n="shortcut.close"></span></div>
+    </div>
+    <p class="caption" data-i18n="shortcut.note"></p>
+  </div>
+</template>
 
 <script src="i18n.js"></script>
 <script src="explain.js"></script>

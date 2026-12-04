@@ -1,7 +1,7 @@
 /* Benchkit — маршрути, мови, запуск. Інтерфейс говорить двома мовами, код однаковий для всіх. */
 
 const MONACO_CDN = "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min";
-const PYODIDE_CDN = "https://cdn.jsdelivr.net/pyodide/v0.27.5/full/";
+const PYODIDE_CDN = "https://cdn.jsdelivr.net/pyodide/v0.28.1/full/";
 const RUN_TIMEOUT = 8000;
 const WANDBOX_API = "https://wandbox.org/api/compile.json";
 const WANDBOX_WAIT = 150000;
@@ -481,6 +481,66 @@ func main() {
       },
     ],
   },
+  {
+    id: "typescript", glyph: "TS", tone: "quaternary", monaco: "typescript", runner: "js", file: "script.ts",
+    sample: `// TypeScript — це JavaScript із типами. Тут він компілюється в JS і запускається одразу.
+type Student = { name: string; grades: number[] };
+
+const students: Student[] = [
+  { name: "Оля", grades: [12, 11, 10] },
+  { name: "Максим", grades: [9, 10, 8] },
+  { name: "Соня", grades: [12, 12, 11] },
+];
+
+function average(arr: number[]): number {
+  return arr.reduce((a, b) => a + b, 0) / arr.length;
+}
+
+for (const s of students) {
+  console.log(\`\${s.name}: \${average(s.grades).toFixed(1)}\`);
+}
+
+const best = students.reduce((a, b) => average(a.grades) > average(b.grades) ? a : b);
+console.log("Найкращий результат у:", best.name);`,
+    projects: [
+      {
+        name: "proj.tsTodo",
+        code: `// Масив справ із типами: додай, познач, виведи.
+type Todo = { text: string; done: boolean };
+
+const list: Todo[] = [
+  { text: "Позичити книгу", done: true },
+  { text: "Погуляти з собакою", done: false },
+  { text: "Написати код", done: false },
+];
+
+function printList() {
+  for (const t of list) {
+    console.log(\`\${t.done ? "[✓]" : "[ ]"} \${t.text}\`);
+  }
+  console.log("Лишилось:", list.filter(t => !t.done).length);
+}
+
+printList();
+list[2].done = true;
+console.log("---");
+printList();`,
+      },
+      {
+        name: "proj.tsTypes",
+        code: `// Базові типи TypeScript: number, string, boolean, array, object.
+let rik: number = 17;
+let imia: string = "Андрій";
+let uchen: boolean = true;
+let otsinky: number[] = [10, 11, 9];
+let uchenyk: { name: string; age: number } = { name: "Софія", age: 16 };
+
+console.log(\`\${imia}, \${rik} років, вчиться: \${uchen}\`);
+console.log("Оцінки:", otsinky.join(", "));
+console.log("Учень:", uchenyk.name, uchenyk.age);`,
+      },
+    ],
+  },
 ];
 
 const CSS_DEMO_BODY = `
@@ -600,6 +660,14 @@ function openDialog(title, bodyHtml) {
 
 function closeModal() {
   document.getElementById("modal").classList.add("hidden");
+}
+
+function showShortcuts() {
+  const tpl = document.getElementById("tpl-shortcuts");
+  if (tpl) {
+    openDialog(t("play.shortcuts"), tpl.content.cloneNode(true).firstElementChild.outerHTML);
+    applyI18n(document.getElementById("modalBody"));
+  }
 }
 
 function setStatus(kind, text) {
@@ -913,6 +981,23 @@ function downloadCurrent() {
   URL.revokeObjectURL(url);
 }
 
+function copyCurrent() {
+  if (!monacoEditor) return;
+  navigator.clipboard.writeText(monacoEditor.getValue());
+  snack(t("play.copied"));
+}
+
+async function formatCurrent() {
+  if (!monacoEditor) return;
+  const action = monacoEditor.getAction("editor.action.formatDocument");
+  if (action) {
+    await action.run();
+    snack(t("play.formatted"));
+  } else {
+    snack(t("play.formatUnsupported"));
+  }
+}
+
 function fontSizeNow() {
   return Number(localStorage.getItem(STORE + ":fontSize")) || 14;
 }
@@ -1046,11 +1131,14 @@ function mountPlay(langId) {
 
   document.getElementById("resetBtn").onclick = resetCode;
   document.getElementById("downloadBtn").onclick = downloadCurrent;
+  document.getElementById("copyBtn").onclick = copyCurrent;
+  document.getElementById("formatBtn").onclick = formatCurrent;
   const projectsBtn = document.getElementById("projectsBtn");
   projectsBtn.onclick = openProjects;
   projectsBtn.classList.toggle("hidden", !lang.projects);
   document.getElementById("fontDown").onclick = () => changeFontSize(-1);
   document.getElementById("fontUp").onclick = () => changeFontSize(1);
+  document.getElementById("shortcutsBtn").onclick = showShortcuts;
   els.run.onclick = runCurrent;
   els.runTop.onclick = runCurrent;
   els.cancel.onclick = () => cancelWandbox();

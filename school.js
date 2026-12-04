@@ -255,6 +255,68 @@ const SCHOOL_LEVELS = [
       },
     ],
   },
+  {
+    id: "l5",
+    lang: "javascript",
+    icon: "🚀",
+    title: { uk: "JavaScript: обʼєкти й асинхронність", en: "JavaScript: objects & async" },
+    blurb: { uk: "Обʼєкти, деструктуризація, проміси і async/await — основи сучасного JS.", en: "Objects, destructuring, promises and async/await — modern JS essentials." },
+    lessons: [
+      {
+        id: "l5-1",
+        title: { uk: "Обʼєкт і деструктуризація", en: "Object & destructuring" },
+        rule: {
+          uk: "Обʼєкт — це пары «ключ: значення». Деструктуризація: const { name, age } = user; дістає поля одразу.",
+          en: "An object holds key: value pairs. Destructuring: const { name, age } = user; pulls fields at once.",
+        },
+        example: "const user = { name: 'Оля', age: 16, city: 'Київ' };\nconst { name, age } = user;\nconsole.log(name, age);",
+        task: { uk: "Створи обʼєкт book = { title: '1984', author: 'Оруелл', year: 1949 } і деструктуруй title та year. Надрукуй їх.", en: "Create book = { title: '1984', author: 'Orwell', year: 1949 } and destructure title and year. Print them." },
+        starter: "const book = { title: '1984', author: 'Оруелл', year: 1949 };\nconst { title, year } = \nconsole.log(title, year);",
+        check: { prints: ["1984", "1949"], use: ["const\\s*\\{", "title", "year"] },
+        points: 10,
+      },
+      {
+        id: "l5-2",
+        title: { uk: "Map, filter, reduce", en: "Map, filter, reduce" },
+        rule: {
+          uk: "Масивні методи: map — перетворити кожен, filter — відфільтрувати, reduce — звести до одного значення.",
+          en: "Array methods: map — transform each, filter — keep some, reduce — boil down to one value.",
+        },
+        example: "const nums = [1, 2, 3, 4];\nconsole.log(nums.map(n => n * 2));\nconsole.log(nums.filter(n => n > 2));\nconsole.log(nums.reduce((a, b) => a + b, 0));",
+        task: { uk: "Для [5, 10, 15, 20] надрукуй: подвоєні (map), більші за 12 (filter), суму (reduce).", en: "For [5, 10, 15, 20] print: doubled (map), above 12 (filter), sum (reduce)." },
+        starter: "const nums = [5, 10, 15, 20];\nconsole.log(nums.map());\nconsole.log(nums.filter());\nconsole.log(nums.reduce());",
+        check: { prints: ["10,20,30,40", "15,20", "50"], use: ["map", "filter", "reduce"] },
+        points: 10,
+      },
+      {
+        id: "l5-3",
+        title: { uk: "Проміс і async/await", en: "Promise & async/await" },
+        rule: {
+          uk: "Проміс — це обіцянка результату пізніше. async функція завжди повертає проміс. await чекає, поки проміс виконається.",
+          en: "A promise is a future result. An async function always returns a promise. await pauses until the promise settles.",
+        },
+        example: "function wait(ms) { return new Promise(r => setTimeout(r, ms)); }\nasync function demo() {\n  console.log('старт');\n  await wait(50);\n  console.log('кінець');\n}\ndemo();",
+        task: { uk: "Напиши async функцію, що чекає 10мс (await new Promise(r => setTimeout(r, 10))) і друкує 'готово'.", en: "Write an async function that waits 10ms (await new Promise(r => setTimeout(r, 10))) and prints 'готово'." },
+        starter: "async function run() {\n  await new Promise(r => setTimeout(r, 10));\n  console.log();\n}\nrun();",
+        check: { prints: ["готово"], use: ["async", "await", "Promise"] },
+        points: 10,
+      },
+      {
+        id: "l5-boss",
+        boss: true,
+        title: { uk: "Бос: унікальні слова", en: "Boss: unique words" },
+        rule: {
+          uk: "new Set(масив) видаляє дублікати. [...new Set(arr)] повертає масив унікальних значень.",
+          en: "new Set(array) removes duplicates. [...new Set(arr)] gives an array of unique values.",
+        },
+        example: "const words = ['яблуко', 'банан', 'яблуко', 'апельсин'];\nconst uniq = [...new Set(words)];\nconsole.log(uniq.join(', '));",
+        task: { uk: "Для ['кот', 'собака', 'кот', 'миша', 'собака'] надрукуй унікальні слова через кому: кот, собака, миша.", en: "For ['кот', 'собака', 'кот', 'миша', 'собака'] print unique words comma-separated: кот, собака, миша." },
+        starter: "const words = ['кот', 'собака', 'кот', 'миша', 'собака'];\nconst uniq = [...new Set(words)];\nconsole.log();",
+        check: { prints: ["кот, собака, миша"], use: ["Set", "join"] },
+        points: 25,
+      },
+    ],
+  },
 ];
 
 const SCHOOL_MAX_POINTS = SCHOOL_LEVELS.reduce(

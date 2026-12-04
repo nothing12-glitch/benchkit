@@ -598,6 +598,41 @@ body.fit .pane { min-height: 0; }
 .proj-list .btn { justify-content: flex-start; min-height: 44px; }
 .font-tools { display: inline-flex; gap: 2px; }
 
+/* ---------- гарячі клавіші ---------- */
+
+.shortcuts-modal {
+  padding: 8px 0 4px;
+}
+.shortcuts-grid {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: var(--shape-lg);
+  background: var(--md-surface-container-low);
+}
+.shortcut-row kbd {
+  display: inline-flex;
+  align-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--shape-sm);
+  background: var(--md-surface-highest);
+  color: var(--md-on-surface);
+  font: 500 12.5px/1 var(--font-code);
+  box-shadow: var(--elev-1);
+}
+.shortcut-row kbd + kbd { margin-left: 6px; }
+.shortcut-row span { color: var(--md-on-surface-variant); font-size: 14px; }
+
+/* ---------- снaкбар ---------- */
+
 .snackbar {
   position: fixed;
   left: 50%;
